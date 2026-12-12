@@ -29,6 +29,15 @@ All notable changes to this project are documented in this file.
   The result is `unverified`, because Manager 26.8 cannot list attachments over
   its API. Originally contributed in PR #4 by gregsteel.
 
+### Changed
+
+- `issue_purchase_invoice` refuses a payload that is not a real invoice before
+  posting it, with `precondition_failed` naming what is missing: `Supplier`,
+  `IssueDate`, `Reference`, and at least one line with an `Account` and a
+  numeric `PurchaseUnitPrice`. Manager 26.8 accepts an empty body with a 201
+  and files a blank invoice dated 01/01/0001, so an exploratory empty call
+  used to write to the books.
+
 ## [0.3.0] - 2026-11-27
 
 ### Removed
