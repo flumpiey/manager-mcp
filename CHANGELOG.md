@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Receipt and payment writes accept item-based lines (`Item`, `Qty`, unit price,
+  `TaxCode`) and the related header fields (issue #3).
+
 ### Added
 
 - `divisions` collection for `list_records` / `get_record`, with the

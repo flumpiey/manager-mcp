@@ -103,3 +103,15 @@ def test_journal_unknown_field_rejected() -> None:
             {"Date": "2026-07-13", "NotAField": 1, "Lines": [{"Account": "a", "Debit": 1}]},
             creating=True,
         )
+
+
+@pytest.mark.parametrize(
+    ("name", "price_key"),
+    [("receipts", "SalesUnitPrice"), ("payments", "PurchaseUnitPrice")],
+)
+def test_item_lines_are_accepted(name: str, price_key: str) -> None:
+    line = {"Item": "i", "Qty": 1, price_key: 25, "TaxCode": "t", "Amount": 25}
+    header = {"Contact": "c", "QuantityColumn": True, "UnitPriceColumn": True}
+    validate_write_body(
+        WRITABLE[name], {**header, "Lines": [line]}, creating=False
+    )
