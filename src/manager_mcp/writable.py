@@ -79,6 +79,7 @@ _BANKING_WORKFLOW = (
 _RECEIPT_KNOWN = frozenset(
     {
         "AmountsAreTaxExclusive",
+        "Contact",
         "CustomFields",
         "CustomFields2",
         "CustomThemeId",
@@ -86,16 +87,21 @@ _RECEIPT_KNOWN = frozenset(
         "Date",
         "Description",
         "ExchangeRate",
+        "FdxTransactionId",
+        "HasLineDescription",
         "HasLineNumber",
         "Key",
         "Lines",
         "PaidBy",
         "Payer",
         "ProjectEnabled",
+        "QuantityColumn",
+        "ReceiptCustomTitle",
         "ReceivedIn",
         "Reference",
         "TaxCodeEnabled",
         "UniqueName",
+        "UnitPriceColumn",
         "id",
         "text",
     }
@@ -105,10 +111,14 @@ _RECEIPT_LINE_KNOWN = frozenset(
         "Account",
         "AccountsReceivableCustomer",
         "AccountsReceivableSalesInvoice",
+        "Item",
+        "Qty",
         "SalesInvoice",
         "Amount",
         "Description",
         "LineDescription",
+        "SalesUnitPrice",
+        "TaxCode",
     }
 )
 _RECEIPT_REQUIRED = frozenset({"ReceivedIn", "Customer", "Date", "Lines"})
@@ -116,12 +126,14 @@ _RECEIPT_REQUIRED = frozenset({"ReceivedIn", "Customer", "Date", "Lines"})
 _PAYMENT_KNOWN = frozenset(
     {
         "AmountsAreTaxExclusive",
+        "Contact",
         "CustomFields",
         "CustomFields2",
         "CustomThemeId",
         "Date",
         "Description",
         "ExchangeRate",
+        "HasLineDescription",
         "HasLineNumber",
         "Key",
         "Lines",
@@ -129,10 +141,12 @@ _PAYMENT_KNOWN = frozenset(
         "Payee",
         "PaidFrom",
         "ProjectEnabled",
+        "QuantityColumn",
         "Reference",
         "Supplier",
         "TaxCodeEnabled",
         "UniqueName",
+        "UnitPriceColumn",
         "id",
         "text",
     }
@@ -142,10 +156,14 @@ _PAYMENT_LINE_KNOWN = frozenset(
         "Account",
         "AccountsPayableSupplier",
         "AccountsPayablePurchaseInvoice",
+        "Item",
         "PurchaseInvoice",
         "Amount",
         "Description",
         "LineDescription",
+        "PurchaseUnitPrice",
+        "Qty",
+        "TaxCode",
     }
 )
 _PAYMENT_REQUIRED = frozenset({"PaidFrom", "Date", "Lines"})
@@ -154,13 +172,15 @@ _RECEIPT_NOTES = (
     "Known header keys include ReceivedIn, Customer, Date, PaidBy (int), "
     "ExchangeRate, Description, Reference, Lines. Line keys include Amount, "
     "AccountsReceivableCustomer, AccountsReceivableSalesInvoice (legacy alias "
-    "SalesInvoice maps before POST), Account. " + _BANKING_WORKFLOW
+    "SalesInvoice maps before POST), Account, Item, "
+    "Qty, SalesUnitPrice, TaxCode. " + _BANKING_WORKFLOW
 )
 
 _PAYMENT_NOTES = (
     "Known header keys include PaidFrom, Supplier, Date, Payee (int; legacy PaidBy "
     "maps to Payee), ExchangeRate, Description, Reference, Lines. Line keys include "
-    "Amount, AccountsPayableSupplier, PurchaseInvoice, Account. " + _BANKING_WORKFLOW
+    "Amount, AccountsPayableSupplier, PurchaseInvoice, Account, Item, Qty, "
+    "PurchaseUnitPrice, TaxCode. " + _BANKING_WORKFLOW
 )
 
 _JOURNAL_KNOWN = frozenset(
