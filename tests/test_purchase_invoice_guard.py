@@ -8,7 +8,8 @@ import respx
 
 from manager_mcp.client import ManagerClient
 from manager_mcp.scopes import WritePolicy
-from manager_mcp.task_tools import issue_purchase_invoice
+from manager_mcp.server import _make_create_tool
+from manager_mcp.task_tools import issue_purchase_invoice, record_expense
 
 BASE = "http://example.test/api2"
 
@@ -72,3 +73,15 @@ async def test_complete_invoice_is_posted() -> None:
     assert route.called
     assert out["status"] == "ok"
     assert out["keys"]["purchase_invoice"] == key
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_other_purchase_invoice_routes_refuse_an_empty_payload() -> None:
+    route = respx.post(f"{BASE}/purchase-invoice-form")
+    client = _client()
+    expense = await record_expense(client, client.policy, {})
+    await client.aclose()
+    created = await _make_create_tool("purchase_invoices")({})
+    assert expense["status"] == created["status"] == "precondition_failed"
+    assert not route.called

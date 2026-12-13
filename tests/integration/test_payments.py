@@ -92,6 +92,7 @@ async def test_record_supplier_payment_happy_path(
         {
             "Supplier": temp_supplier,
             "IssueDate": _TODAY,
+            "Reference": "MCP-TEST-PAYMENT",
             "Lines": [
                 {
                     "Account": expense_account_key,

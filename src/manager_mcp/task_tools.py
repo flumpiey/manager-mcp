@@ -521,6 +521,9 @@ async def record_expense(
     else:
         require_write_scopes(policy, "purchases")
         resource, label = WRITABLE["purchase_invoices"], "purchase_invoice"
+        missing = _purchase_invoice_preconditions(fields)
+        if missing:
+            return _purchase_invoice_refusal(missing)
     out = await _post(client, resource, fields)
     return _envelope(
         "ok", keys={label: _body_key(out["body"])}, body=out["body"], warnings=out["warnings"]

@@ -31,7 +31,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
-- `issue_purchase_invoice` refuses a payload that is not a real invoice before
+- `issue_purchase_invoice`, `record_expense` (purchase invoice route) and
+  `create_purchase_invoice` refuse a payload that is not a real invoice before
   posting it, with `precondition_failed` naming what is missing: `Supplier`,
   `IssueDate`, `Reference`, and at least one line with an `Account` and a
   numeric `PurchaseUnitPrice`. Manager 26.8 accepts an empty body with a 201
