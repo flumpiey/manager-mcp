@@ -436,6 +436,10 @@ def _make_create_tool(resource_name: str) -> Any:
     stem = w.tool_stem
 
     async def _create(fields: dict[str, Any]) -> dict[str, Any]:
+        if resource_name == "purchase_invoices":
+            missing = _tt._purchase_invoice_preconditions(fields)
+            if missing:
+                return {"resource": resource_name, **_tt._purchase_invoice_refusal(missing)}
         return {"resource": resource_name, **await _tt._post(get_client(), w, fields)}
 
     _create.__name__ = f"create_{stem}"

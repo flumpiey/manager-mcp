@@ -175,6 +175,69 @@ async def issue_sales_invoice(
     )
 
 
+_PURCHASE_INVOICE_GUIDE = (
+    "Read the invoice and resolve every key in Manager first (list_records "
+    "suppliers / chart_of_accounts), then call issue_purchase_invoice once, "
+    "with the approved payload. Use tool_describe, never an empty call, to "
+    "learn the shape."
+)
+
+
+def _purchase_invoice_preconditions(fields: Any) -> list[dict[str, str]]:
+    """Refuse a purchase invoice that is not a real invoice before it is POSTed.
+
+    Manager accepts almost anything at /purchase-invoice-form: an empty body is
+    a 201 and a blank record dated 01/01/0001 in the books. An agent calling
+    this tool with empty fields, to see what it accepts, creates exactly that.
+    A payable needs a supplier, a date, a reference and at least one line
+    naming an account and a price; anything less is refused here, so a
+    mistaken or exploratory call cannot write.
+
+    Returns the missing items; empty means the payload may be posted.
+    """
+    missing: list[dict[str, str]] = []
+
+    def need(name: str, why: str) -> None:
+        missing.append({"name": name, "why": why, "how_to_create": _PURCHASE_INVOICE_GUIDE})
+
+    if not isinstance(fields, dict) or not fields:
+        need("fields", "An empty payload creates a blank purchase invoice in the books.")
+        return missing
+    for key, why in (
+        ("Supplier", "A payable must name the supplier it is owed to (its Manager key)."),
+        ("IssueDate", "Without a date Manager files the invoice at 01/01/0001."),
+        ("Reference", "The invoice number is the duplicate guard and the audit link."),
+    ):
+        value = fields.get(key)
+        if not isinstance(value, str) or not value.strip():
+            need(key, why)
+    lines = fields.get("Lines")
+    if not isinstance(lines, list) or not lines:
+        need("Lines", "An invoice with no lines records nothing owed.")
+    else:
+        for i, line in enumerate(lines, 1):
+            if not isinstance(line, dict):
+                need(f"Lines[{i}]", "Each line must be an object.")
+                continue
+            account = line.get("Account")
+            if not isinstance(account, str) or not account.strip():
+                need(f"Lines[{i}].Account", "Each line must name a resolved account key.")
+            price = line.get("PurchaseUnitPrice")
+            if isinstance(price, bool) or not isinstance(price, (int, float)):
+                need(f"Lines[{i}].PurchaseUnitPrice", "Each line must carry a numeric price.")
+    return missing
+
+
+def _purchase_invoice_refusal(missing: list[dict[str, str]]) -> dict[str, Any]:
+    return {
+        "status": "precondition_failed",
+        "preconditions": {"ok": False, "missing": missing},
+        "keys": {},
+        "warnings": [],
+        "next_steps": [item["how_to_create"] for item in missing],
+    }
+
+
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
 
@@ -229,6 +292,9 @@ async def issue_purchase_invoice(
     fields: dict[str, Any],
 ) -> dict[str, Any]:
     require_write_scopes(policy, "purchases")
+    missing = _purchase_invoice_preconditions(fields)
+    if missing:
+        return _purchase_invoice_refusal(missing)
     out = await _post(client, WRITABLE["purchase_invoices"], fields)
     return _envelope(
         "ok",
@@ -455,6 +521,9 @@ async def record_expense(
     else:
         require_write_scopes(policy, "purchases")
         resource, label = WRITABLE["purchase_invoices"], "purchase_invoice"
+        missing = _purchase_invoice_preconditions(fields)
+        if missing:
+            return _purchase_invoice_refusal(missing)
     out = await _post(client, resource, fields)
     return _envelope(
         "ok", keys={label: _body_key(out["body"])}, body=out["body"], warnings=out["warnings"]
