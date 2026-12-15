@@ -9,6 +9,9 @@
 # Cursor IDE project config, rules, hooks, and skills
 .cursor/
 
+# Serena local state (logs, caches)
+.serena/
+
 # Claude 
 .claude/
 
