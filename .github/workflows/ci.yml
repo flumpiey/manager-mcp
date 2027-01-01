@@ -5,6 +5,10 @@ on:
     branches: [main, master]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,11 +21,6 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Sync
-        run: uv sync --extra dev
-      - name: Ruff
-        run: uv run ruff check src tests
-      - name: Pytest
-        run: uv run pytest
-      - name: Sdist contents
-        run: uv run pytest tests/test_sdist_contents.py
+      # Lint does not depend on the interpreter, so only one leg runs it.
+      - name: Verify
+        run: bash scripts/verify.sh ${{ matrix.python-version == '3.12' && 'ci' || 'test' }}
