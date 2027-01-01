@@ -1,0 +1,12 @@
+# Install once per clone: uvx lefthook install
+pre-commit:
+  jobs:
+    - name: format-lint
+      glob: "{src,tests}/*.py"
+      run: bash scripts/verify.sh fast {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: verify
+      run: bash scripts/verify.sh push
